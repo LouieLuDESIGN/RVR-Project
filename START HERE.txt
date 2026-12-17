@@ -1,0 +1,58 @@
+Rover Project
+UNO R4 WiFi | Thermal camera, sensor recording and photos
+
+Get started
+
+1. Leave the regular SparkFun 3.3V card breakout disconnected while it has no level shifter. The phone option works without the breakout.
+2. Extract the ZIP and open Rover_Project.ino inside Rover_Project. Keep the companion files together. Select Arduino UNO R4 WiFi and the port Windows detects.
+3. Install Arduino UNO R4 Boards in Boards Manager. In Library Manager install SD by Arduino and DHT sensor library by Adafruit with Adafruit Unified Sensor. The versions used for this build were board package 1.6.0, SD 1.3.0, DHT 1.4.7, and Unified Sensor 1.1.15. The camera driver is included.
+4. Upload the sketch. Connect your phone to ThermalCam-R4 using ThermalCam26 and open http://192.168.4.1/ in your regular browser. Stay connected even if the phone says the network has no internet. Refresh if the page still has the old title.
+
+Record on the phone
+
+Choose Phone and tap Start recording. Keep the tab open, the phone awake, and Wi-Fi connected. The display can be paused without pausing the log. Stop recording requests a CSV download. Use Download CSV to save another copy if needed. The most recent session is also cached in that browser when storage permits. Refreshing stops phone logging but allows a saved session to be recovered. Download it before starting another session. A screen lock, lost connection or backgrounded tab can cause gaps.
+
+Tap Thermal photo to download a PNG of the displayed thermal frame. It includes the markers, low, center and high temperatures, display units, frame number and phone time. You can pause the display first to select a frame. Photos are separate from the CSV and can be taken while logging. The screenshot is an enlarged display of the 32 by 24 sensor. No photo is available for a missing camera or a single-point thermometer.
+
+Record on the SD card after adding voltage protection
+
+The UNO R4 WiFi digital outputs are 5V. Do not connect the regular 3.3V SparkFun breakout directly even when its power pin is connected to 3.3V. Use a suitable SPI level translator with three channels from the R4 to the card and one return channel, or a breakout explicitly designed for 5V power and logic. The checkbox is your confirmation. Software cannot test for a level shifter.
+
+Disconnect power before changing wires. For the regular board use a regulated 3.3V supply suitable for SD write current and a common ground. Connect the following through the SPI translator.
+
+  R4 D10 -> CS
+  R4 D11 -> DI (MOSI)
+  R4 D12 <- DO (MISO)
+  R4 D13 -> SCK
+  CD stays disconnected.
+
+Follow the manufacturer's power instructions for a replacement breakout. Insert a FAT16 or FAT32 card before powering up. Never replace the card while powered. The sketch does not format the card. After each reset the SD interface starts off. Once the wiring is protected, select SD card, confirm the hardware and tap Check SD card. A successful check enables recording when sensor data is available. The first CSV row must be written and synced before the page reports recording.
+
+Start recording creates an unused LOG00001.CSV, LOG00002.CSV and so on. The R4 continues writing if the phone leaves the page. Return to the dashboard and check the row count and filename. Tap Stop recording and wait for CSV saved before turning off power and removing the card. A write or close error can leave a partial file. Power off and check the card before retrying.
+
+With SD selected, Thermal photo saves the latest complete live frame as an auto-ranged 128 by 96 color BMP, starting with IMG00001.BMP. Each original sensor pixel becomes a 4 by 4 block. It uses sensor orientation without the browser overlays, mirroring or smoothing. Resume a paused display before taking an SD photo. SD writes can briefly slow the live feed.
+
+What gets recorded
+
+The CSV targets about one row per second. Timing can vary with Wi-Fi, camera and storage delays. Rows contain elapsed and board uptime in milliseconds, camera frame number and mode, thermal low / center / high in Celsius, distance in cm, air temperature in Celsius, relative humidity in percent, heading / roll / pitch in degrees, X / Y / Z magnetic field in microtesla, and four calibration levels (0 to 3). Object and ambient columns apply only to the single-point fallback. Center averages the four central thermal pixels. Temperatures in the file always use Celsius. Full thermal frames are excluded from the CSV. The DHT11 updates every 2.2 seconds, so readings can repeat. Missing values are blank and samples with no usable readings are skipped. Use elapsed time rather than the card's file date.
+
+Sensor wiring
+
+  MLX90640 and Adafruit BNO055 share SDA A4 and SCL A5. Use the existing camera power connection and 5V to the Adafruit VIN pin.
+  Standard HC-SR04 uses TRIG D4, ECHO D5 and 5V.
+  Three-pin DHT11 breakout uses DATA D2 and 5V.
+  Connect all grounds together.
+
+Verification
+
+Compiled for the UNO R4 WiFi with 132,160 bytes of flash and 22,248 bytes of static RAM. Local phone and desktop browser tests used simulated readings. A separate desktop test exercised the firmware with a simulated card, including CSV creation, photo output, reusing existing filenames safely, complete-frame assembly, and rejected short writes, sync failures, card swaps and failed closes. No board was detected during preparation. Upload, physical card writes, and the camera rate with this version have not been verified on hardware.
+
+Hardware references
+
+Arduino UNO R4 WiFi — https://docs.arduino.cc/hardware/uno-r4-wifi/
+Arduino pinout — https://docs.arduino.cc/resources/pinouts/ABX00087-full-pinout.pdf
+SparkFun SD versions — https://github.com/sparkfun/Shifting_microSD
+Arduino SD library — https://github.com/arduino-libraries/SD
+Melexis camera driver — https://github.com/melexis/mlx90640-library
+
+The Melexis Apache 2.0 notices are retained. The adapted driver uses bounded reads and reuses the image array for calibration. The sketch combines complementary chess subpages before serving an image.
